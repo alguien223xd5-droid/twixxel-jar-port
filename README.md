@@ -1,6 +1,6 @@
 # Bahía Brava
 
-Juego original de mundo abierto en 3D, en español. Corre en el navegador del celular y del computador, sin instalar nada. Pesa unos 38 MB en total, y cada equipo descarga solo las texturas de su calidad.
+Juego original de mundo abierto en 3D, en español. Corre en el navegador del celular y del computador, sin instalar nada. Pesa unos 41 MB en total, y cada equipo descarga solo las texturas de su calidad.
 
 Es una ciudad, una historia, unos personajes y una música creados para este juego. No es una copia ni una modificación de otro juego.
 
@@ -52,6 +52,6 @@ Se ajusta solo, pero también puedes ir a **Pausa → Ajustes → Calidad gráfi
 
 - `js/` código del juego, sin compilar ni comprimir: `juego.js` une todo, `ciudad.js` arma la ciudad, `autos.js` la física, `trafico.js`, `peatones.js` y `policia.js` la vida de la calle, `misiones.js` la historia.
 - `datos/` mapa y modelos 3D. `tex/` texturas en dos tamaños. `audio/` música y efectos.
-- `herramientas/` programas que generaron el mapa, los modelos, las texturas y la música. No hacen falta para jugar. Algunos necesitan archivos de origen que no están aquí, como las texturas sueltas que `laminas.py` junta en láminas; `CREDITOS.md` dice de dónde salen.
+- `herramientas/` programas que generaron el mapa, los modelos, las texturas y la música. No hacen falta para jugar. Algunos necesitan archivos de origen que no están aquí, como las texturas sueltas que `laminas.py` junta en láminas; `CREDITOS.md` dice de dónde salen. Si regeneras el mapa o los modelos, corre al final `node herramientas/empaca.mjs`.
 
 Los créditos y licencias están en `CREDITOS.md`.

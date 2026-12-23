@@ -1,5 +1,5 @@
 // Personas: mezcla de animaciones en la CPU y dibujo por instancias con huesos en textura
-import * as THREE from 'three'; import {U} from './motor.js'; import {malla,conInst} from './datos.js'; import {clamp,lerp} from './util.js';
+import * as THREE from '../lib/three.module.js'; import {U} from './motor.js'; import {malla,conInst} from './datos.js'; import {clamp,lerp} from './util.js';
 export const PAD=[-1,0,1,2,3,4,3,6,7,8,9,3,11,12,13,14,0,16,17,18,0,20,21,22],NB=24;
 const V=`in vec4 aP,aN;in vec2 aU;in vec4 aI,aW;in vec4 iP,iS;uniform sampler2D uHu;uniform sampler2D uTi;
 mat4x3 hue(float f,float b){int x=int(b+.5)*3,y=int(f+.5);vec4 a=texelFetch(uHu,ivec2(x,y),0),c=texelFetch(uHu,ivec2(x+1,y),0),d=texelFetch(uHu,ivec2(x+2,y),0);return mat4x3(a.x,c.x,d.x,a.y,c.y,d.y,a.z,c.z,d.z,a.w,c.w,d.w);}`;
@@ -11,7 +11,7 @@ void main(){vec3 c=texture(uGa,vec3(vU,vCap)).rgb;vec3 n=texture(uGn,vec3(vU,vCa
  vec3 dp1=dFdx(vP),dp2=dFdy(vP);vec2 d1=dFdx(vU),d2=dFdy(vU);vec3 p2=cross(dp2,N),p1=cross(N,dp1);vec3 T=p2*d1.x+p1*d2.x,B=p2*d1.y+p1*d2.y;float iv=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-14));vec2 q=(n.rg*2.-1.);N=normalize(N+(T*q.x+B*q.y)*iv*.85);
  Sup s;s.alb=c;s.rug=clamp(n.b,.2,1.);s.met=0.;s.ao=mix(.72,1.,smoothstep(0.,.5,vAl));s.emi=vec3(0.);s.hag=max(vAl,.1);s.F=cl==4?.9:.6;s.barniz=0.;s.trans=0.;vec3 o=ilumina(vP,N,V,s);
  if(cl==4){float w=clamp(dot(N,uLuzD)*.5+.5,0.,1.)-clamp(dot(N,uLuzD),0.,1.);o+=c*vec3(1.,.28,.14)*uLuzC*w*.10*visC(vP,s.hag);}
- float r=pow(1.-max(dot(N,V),0.),4.);o+=c*sh(N)*r*.7;salida(niebla(o,vP),1.);}`;
+ float r=pow(clamp(1.-dot(N,V),0.,1.),4.);o+=c*sh(N)*r*.7;salida(niebla(o,vP),1.);}`;
 const Qm=(o,i,x,y,z,w)=>{const x2=x+x,y2=y+y,z2=z+z,xx=x*x2,xy=x*y2,xz=x*z2,yy=y*y2,yz=y*z2,zz=z*z2,wx=w*x2,wy=w*y2,wz=w*z2;o[i]=1-yy-zz;o[i+1]=xy-wz;o[i+2]=xz+wy;o[i+3]=xy+wz;o[i+4]=1-xx-zz;o[i+5]=yz-wx;o[i+6]=xz-wy;o[i+7]=yz+wx;o[i+8]=1-xx-yy;};
 export class Gente{
   constructor(M,C,D,max=64){this.M=M;this.max=max;const a=this.a=D.gente.anim;this.D=D;this.q=new Int16Array(D.genB,a.qo,a.frames*NB*4);this.ro=new Int16Array(D.genB,a.ro,a.frames*3);this.hu=new Float32Array(NB*3*max*4);this.tH=new THREE.DataTexture(this.hu,NB*3,max,THREE.RGBAFormat,THREE.FloatType);this.tH.minFilter=this.tH.magFilter=THREE.NearestFilter;this.ti=new Uint8Array(8*max*4).fill(255);this.tT=new THREE.DataTexture(this.ti,8,max,THREE.RGBAFormat);this.tT.minFilter=this.tT.magFilter=THREE.NearestFilter;this.tT.needsUpdate=true;const u={uHu:{value:this.tH},uTi:{value:this.tT},uGa:{value:D.tGa},uGn:{value:D.tGn}};const m=M.mat(vert,frag,{u,nombre:'gente',lado:THREE.DoubleSide}),ms=M.matS(vertS,undefined,{u});

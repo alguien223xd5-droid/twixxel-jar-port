@@ -1,5 +1,5 @@
 // Núcleo gráfico: uniformes compartidos, iluminación, sombras, reflejos y posproceso.
-import * as THREE from 'three'; import {GLSL_CIELO,texturaRuido} from './cielo.js'; import {clamp,lerp} from './util.js';
+import * as THREE from '../lib/three.module.js'; import {GLSL_CIELO,texturaRuido} from './cielo.js'; import {clamp,lerp} from './util.js';
 export const CALIDADES={
   baja:{tex:'baja',px:.62,maxPx:1.0,hdr:false,msaa:0,s0:1024,s1:0,pcf:1,env:32,interior:0,bloom:0,aniso:2,dist:.6,gente:10,autos:12,faros:1,detalle:0,nubes:2,cadaS:2},
   media:{tex:'baja',px:.8,maxPx:1.4,hdr:true,msaa:0,s0:1536,s1:1024,pcf:1,env:64,interior:0,bloom:1,aniso:4,dist:.8,gente:18,autos:18,faros:2,detalle:1,nubes:3,cadaS:1},
@@ -64,8 +64,8 @@ vec3 locales(vec3 P,vec3 N,vec3 V,vec3 dif,vec3 F0,float a){vec3 o=vec3(0.);
  for(int i=0;i<uNP;i++){vec3 L=uPP[i].xyz-P;float d2=dot(L,L);float R=uPP[i].w;if(d2>R*R)continue;float d=sqrt(d2);L/=d;float f=1.-d/R;float at=f*f/(1.+d2*.10);float nl=dot(N,L)*.75+.25;nl=max(nl,0.);vec3 H=normalize(L+V);o+=uPC[i].rgb*at*(nl*dif+max(dot(N,L),0.)*fres(F0,max(dot(V,H),0.))*D_G(max(dot(N,H),0.),max(a,.06))*V_S(max(dot(N,L),0.),max(dot(N,V),.02),a));}
  return o;}
 struct Sup{vec3 alb;float rug;float met;float ao;vec3 emi;float hag;float F;float barniz;float trans;};
-vec3 ilumina(vec3 P,vec3 N,vec3 V,Sup s){float hag=s.hag;float vis=visC(P+N*2.2,hag);float a=max(s.rug*s.rug,.002);vec3 dif=s.alb*(1.-s.met);vec3 F0=mix(vec3(.04*s.F),s.alb,s.met);float nv=max(dot(N,V),1e-3);
- float nl=dot(N,uLuzD);float sm=(nl>0.||s.trans>0.)?sombra(P,N):0.;vec3 H=normalize(uLuzD+V);float vh=max(dot(V,H),0.);vec3 F=fres(F0,vh);vec3 c=vec3(0.);float nlp=max(nl,0.);
+vec3 ilumina(vec3 P,vec3 N,vec3 V,Sup s){float hag=s.hag;float vis=visC(P+N*2.2,hag);float a=max(s.rug*s.rug,.002);vec3 dif=s.alb*(1.-s.met);vec3 F0=mix(vec3(.04*s.F),s.alb,s.met);float nv=clamp(dot(N,V),1e-3,1.);
+ float nl=dot(N,uLuzD);float sm=(nl>0.||s.trans>0.)?sombra(P,N):0.;vec3 H=normalize(uLuzD+V);float vh=clamp(dot(V,H),0.,1.);vec3 F=fres(F0,vh);vec3 c=vec3(0.);float nlp=max(nl,0.);
  c+=uLuzC*sm*nlp*(dif*(1.-F)+F*D_G(max(dot(N,H),0.),max(a,.004))*V_S(nlp,nv,a)*3.14159*.32);
  if(s.trans>0.)c+=uLuzC*sm*dif*s.trans*(max(-nl,0.)*.8+pow(max(dot(-V,uLuzD),0.),4.)*.8);
  float rebote=.16*vis*(1.-.5*N.y);vec3 am0=sh(N);am0=mix(am0,vec3(dot(am0,vec3(.3,.59,.11))),.28);vec3 amb=am0*vis*(.42+.58*vis)*2.05+uLuzC*max(uLuzD.y,0.)*rebote*vis*vec3(1.,.93,.83)*.62;amb+=uSH[0]*.10;
@@ -86,7 +86,7 @@ vec3 niebla(vec3 c,vec3 P){vec3 d=P-cameraPosition;float L=length(d);vec3 v=d/L;
  return mix(c,fc,f);}
 vec3 filmico(vec3 x){x=max(x,0.);x*=mat3(.94,.03,.03,.045,.925,.03,.03,.045,.925);vec3 a=x*(x*2.35+.045),b=x*(x*2.28+.62)+.155;return clamp(a/b,0.,1.);}
 vec3 aSRGB(vec3 c){return mix(c*12.92,1.055*pow(max(c,1e-5),vec3(.41666))-.055,step(.0031308,c));}
-void salida(vec3 c,float al){c=min(c*uExpo,vec3(48.));
+void salida(vec3 c,float al){c=clamp(c*uExpo,0.,48.);
 #ifdef DIRECTO
  c=filmico(c*1.05);c=mix(vec3(dot(c,vec3(.25,.65,.1))),c,1.10);oC=vec4(aSRGB(clamp(c,0.,1.)),al);
 #else
@@ -127,7 +127,7 @@ void main(){vec2 q=t;vec3 h=lee(q);vec3 c;
  vec3 m=tm(h);float lm=L(m),n=L(tm(texture(a,q+vec2(0.,p.y)).rgb)),s=L(tm(texture(a,q-vec2(0.,p.y)).rgb)),e=L(tm(texture(a,q+vec2(p.x,0.)).rgb)),w=L(tm(texture(a,q-vec2(p.x,0.)).rgb));float mx=max(lm,max(max(n,s),max(e,w))),mn=min(lm,min(min(n,s),min(e,w)));if(mx-mn>max(.045,mx*.11)){bool hz=abs(n+s-2.*lm)>=abs(e+w-2.*lm);vec2 st=hz?vec2(0.,p.y):vec2(p.x,0.);float a1=hz?s:w,a2=hz?n:e;if(abs(a1-lm)>abs(a2-lm))st=-st;h=mix(h,(texture(a,q+st*.5).rgb+texture(a,q+st*.5+(hz?vec2(p.x,0.):vec2(0.,p.y))).rgb+texture(a,q+st*.5-(hz?vec2(p.x,0.):vec2(0.,p.y))).rgb)/3.,.8);}
 #endif
  h+=texture(b,q).rgb*kb;c=filmico(h*1.05);float l=L(c);
- c=mix(vec3(l),c,mix(1.16,1.04,noche));c=pow(c,vec3(1.03,1.,.985));c=mix(c,c*c*(3.-2.*c),.26);vec3 so=mix(vec3(-.004,.002,.010),vec3(.0,.002,.012),noche);c+=so*(1.-l)*(1.-l);c*=mix(vec3(1.02,1.,.965),vec3(.98,1.,1.04),noche);
+ c=mix(vec3(l),c,mix(1.16,1.04,noche));c=pow(max(c,0.),vec3(1.03,1.,.985));c=mix(c,c*c*(3.-2.*c),.26);vec3 so=mix(vec3(-.004,.002,.010),vec3(.0,.002,.012),noche);c+=so*(1.-l)*(1.-l);c*=mix(vec3(1.02,1.,.965),vec3(.98,1.,1.04),noche);
  vec2 d=q-.5;c*=1.-dot(d,d)*.42;c=mix(c,vec3(L(c))*.8,gris);c=mix(c,vec3(.55,.02,.01)*(.4+l),dano*smoothstep(.12,.55,dot(d,d)*1.5));vec3 g=aS(clamp(c,0.,1.));float r=fract(sin(dot(gl_FragCoord.xy+fract(uT)*61.,vec2(12.9898,78.233)))*43758.5453);g+=(r-.5)*.012;o=vec4(g,1.);}`,{a:{value:null},b:{value:null},p:{value:new THREE.Vector2()},kb:{value:.055},uT:U.uT,vel:{value:0},dano:{value:0},noche:U.uNoche,gris:{value:0}});}
   dibQ(m,rt){this.quad.material=m;this.r.setRenderTarget(rt);this.r.render(this.paso,this.camO);}
   ajustaS(cam,centro,rad,L,N,prof=420){const f=new THREE.Vector3().copy(L).normalize();const up=Math.abs(f.y)>.98?new THREE.Vector3(1,0,0):new THREE.Vector3(0,1,0);const x=new THREE.Vector3().crossVectors(up,f).normalize(),y=new THREE.Vector3().crossVectors(f,x);const tex=2*rad/N;const cx=Math.round(centro.dot(x)/tex)*tex,cy=Math.round(centro.dot(y)/tex)*tex,cz=centro.dot(f);const P=new THREE.Vector3().addScaledVector(x,cx).addScaledVector(y,cy).addScaledVector(f,cz+prof);cam.left=-rad;cam.right=rad;cam.top=rad;cam.bottom=-rad;cam.near=1;cam.far=prof*2;cam.updateProjectionMatrix();cam.matrixWorld.makeBasis(x,y,f).setPosition(P);cam.matrixWorldInverse.copy(cam.matrixWorld).invert();cam.matrixAutoUpdate=false;cam.matrixWorldAutoUpdate=false;return new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);}

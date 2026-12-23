@@ -134,10 +134,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #gira{display:none}
 @media (orientation:portrait) and (max-width:640px){
  #hud.tac .obj{top:calc(142px + var(--sa));max-width:86vw}#hud.tac .avs{top:calc(196px + var(--sa));width:88vw}#hud.tac .med{top:calc(190px + var(--sa))}
+ #hud.tac .em{left:auto;right:calc(24px + var(--sd));top:calc(122px + var(--sa));text-align:right}
  #hud.tac .dlg{width:92vw;bottom:calc(214px + var(--sb))}#hud.tac .acc,#hud.tac .pis{bottom:calc(214px + var(--sb))}#hud.tac .vel{left:calc(70px + var(--si))}
  #port{background:linear-gradient(0deg,rgba(8,20,30,.92) 0,rgba(8,20,30,.5) 52%,transparent 84%);padding-inline:26px}.logo{width:min(330px,80vw)}
  .car .b-accion{right:calc(24px + var(--sd));bottom:calc(204px + var(--sb))}
 }
+@media (max-width:700px){#hud:not(.tac) .obj{top:calc(202px + var(--sa));max-width:86vw}#hud:not(.tac) .med{top:calc(250px + var(--sa))}#hud:not(.tac) .avs{top:calc(256px + var(--sa));width:88vw}}
 @media (max-height:430px){.logo{width:min(300px,62vh)}#port{gap:8px;padding-block:14px 16px}.lema{font-size:14px;margin-bottom:0}.gran{font-size:18px;padding:10px 38px}.chico{padding:8px 15px;font-size:14px}}
 /* ---------- menús */
 .menu{position:fixed;inset:0;z-index:30;display:none}

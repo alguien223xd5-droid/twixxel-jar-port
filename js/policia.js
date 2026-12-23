@@ -1,5 +1,5 @@
 // Policía: nivel de búsqueda, patrullas que persiguen, agentes a pie, retenes y helicóptero
-import * as THREE from 'three'; import {clamp,lerp,amort,angDif} from './util.js';
+import * as THREE from '../lib/three.module.js'; import {clamp,lerp,amort,angDif} from './util.js';
 export class Policia{
   constructor(J){this.J=J;this.nivel=0;this.calor=0;this.car=[];this.ag=[];this.visto=null;this.tv=99;this.te=0;this.arresto=0;this.ret=[];this.heli=null;this.radio=140;this.o={};this.tc=0;this.des={};}
   delito(f,o,tipo){const J=this.J;if(J.mis.sinPolicia)return;const j=J.jug;if(this.nivel===0){let tes=0;for(const p of J.peat.L)if(p.est!=='caido'&&Math.hypot(p.x-o.x,p.z-o.z)<32)tes++;let pol=false;for(const c of J.A.L)if(c.tipo==='policia'&&!c.jug&&Math.hypot(c.p.x-o.x,c.p.z-o.z)<70)pol=true;if(!pol&&tes<2)f*=.35;else if(pol)f*=1.8;}if(this.nivel>0){f*=[1,.75,.55,.45,.4,.4][this.nivel];if(J.t-(this.uD||-9)<1.5)f*=.35;}this.uD=J.t;this.calor=Math.min(6,Math.min(this.calor+f,this.nivel?[0,2.4,3.6,4.8,5.9,6][this.nivel]:6));const n=this.calor<.9?0:this.calor<2.1?1:this.calor<3.3?2:this.calor<4.5?3:this.calor<5.6?4:5;if(n>this.nivel){const a=this.nivel;this.nivel=n;this.tv=a===0?-15:Math.min(this.tv,0);this.visto={x:j.x,z:j.z};J.ui.nivel(n,a);J.audio.son('alerta',.6);if(a===0){this.te=.5;}}else if(this.nivel>0){this.tv=Math.min(this.tv,2);}}

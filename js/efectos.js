@@ -1,5 +1,5 @@
 // Humo, chispas, lluvia, marcas de llanta, luces nocturnas y marcadores de misión
-import * as THREE from 'three'; import {U,NF,NP} from './motor.js'; import {conInst} from './datos.js'; import {clamp,lerp} from './util.js';
+import * as THREE from '../lib/three.module.js'; import {U,NF,NP} from './motor.js'; import {conInst} from './datos.js'; import {clamp,lerp} from './util.js';
 const MXP=1100;
 export class Efectos{
   constructor(J){this.J=J;const M=J.M,C=J.C;this.P=[];this.lib=[];this.rayos=[];this.sueltos=[];

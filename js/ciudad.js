@@ -1,5 +1,5 @@
 // Construye las mallas de la ciudad y decide qué se dibuja cada cuadro
-import * as THREE from 'three'; import * as S from './shaders.js'; import {U} from './motor.js'; import {azar,clamp,lerp} from './util.js'; import {malla,conInst} from './datos.js';
+import * as THREE from '../lib/three.module.js'; import * as S from './shaders.js'; import {U} from './motor.js'; import {azar,clamp,lerp} from './util.js'; import {malla,conInst} from './datos.js';
 const Q4=(rx,ry,rz)=>{const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz,'YXZ'));return[q.x,q.y,q.z,q.w];};
 const GR=1e9,esf=()=>new THREE.Sphere(new THREE.Vector3(),GR);
 export class Ciudad{

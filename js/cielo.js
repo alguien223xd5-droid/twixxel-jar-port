@@ -1,5 +1,5 @@
 // Cielo, sol, luna, nubes y luz ambiental. Todo sale de una tabla de dispersión atmosférica calculada en la CPU.
-import * as THREE from 'three'; import {clamp,lerp,suave} from './util.js';
+import * as THREE from '../lib/three.module.js'; import {clamp,lerp,suave} from './util.js';
 const TU=48,TV=32; // azimut relativo al sol x elevación
 const BR=[5.8e-6,13.5e-6,33.1e-6],BO=[.65e-6*1.0,1.9e-6*1.0,.085e-6*1.0],HR=8000,HM=1250,RT=6371e3;
 const masa=(c)=>{const z=Math.acos(clamp(c,-1,1))*180/Math.PI;return z<96?1/(Math.max(c,-.09)+.15*Math.pow(Math.max(93.885-z,.4),-1.253)):60;};
